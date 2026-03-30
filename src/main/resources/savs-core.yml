@@ -1,0 +1,24 @@
+# Savs Core - Proxy-less Cross-Server Suite Infrastructure
+# March 2026 Release (Minecraft 26.1)
+
+# Unique identity of this server node in the cluster
+identity:
+  server_id: "survival-1"
+  address: "localhost:25565" # THE REACHABLE IP/DOMAIN AND PORT FOR PLAYERS
+
+# Database configuration (MariaDB/MySQL)
+database:
+  host: "localhost"
+  port: 3306
+  database: "savs_network"
+  username: "root"
+  password: "password"
+  pool_name: "SavsCorePool"
+  maximum_pool_size: 10
+
+# Redis configuration for real-time messaging
+redis:
+  host: "localhost"
+  port: 6379
+  password: ""
+  database: 0

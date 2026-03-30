@@ -1,0 +1,116 @@
+plugins {
+	id 'net.fabricmc.fabric-loom' version "${loom_version}"
+	id 'maven-publish'
+}
+
+version = project.mod_version
+group = project.maven_group
+
+base {
+	archivesName = project.archives_base_name
+}
+
+repositories {
+	// Add repositories to retrieve artifacts from in here.
+	// You should only use this when depending on other mods because
+	// Loom adds the essential maven repositories to download Minecraft and libraries from automatically.
+	// See https://docs.gradle.org/current/userguide/declaring_repositories.html
+	// for more information about repositories.
+}
+
+loom {
+	mods {
+		"savs-core" {
+			sourceSet sourceSets.main
+		}
+	}
+}
+
+dependencies {
+    minecraft "com.mojang:minecraft:${project.minecraft_version}"
+    implementation "net.fabricmc:fabric-loader:${project.loader_version}"
+    implementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
+
+    // Connection pooling
+    include implementation("com.zaxxer:HikariCP:7.0.2")
+
+    // Local cache
+    include implementation("com.github.ben-manes.caffeine:caffeine:3.2.3")
+
+    // Redis (Lettuce 7.x + Reactor + Reactive Streams)
+    include implementation("io.lettuce:lettuce-core:7.5.0.RELEASE") {
+        exclude group: "io.netty"
+    }
+    include implementation("io.projectreactor:reactor-core:3.8.4")
+    include implementation("org.reactivestreams:reactive-streams:1.0.4")
+
+    // Explicitly bundle Netty 4.2 modules needed by Lettuce 7.x
+    def nettyVersion = "4.2.5.Final"
+    include implementation("io.netty:netty-common:${nettyVersion}")
+    include implementation("io.netty:netty-handler:${nettyVersion}")
+    include implementation("io.netty:netty-transport:${nettyVersion}")
+    include implementation("io.netty:netty-resolver-dns:${nettyVersion}")
+    include implementation("io.netty:netty-codec-dns:${nettyVersion}")
+    include implementation("io.netty:netty-handler-proxy:${nettyVersion}")
+    include implementation("io.netty:netty-codec-socks:${nettyVersion}")
+    include implementation("io.netty:netty-codec:${nettyVersion}")
+    include implementation("io.netty:netty-buffer:${nettyVersion}")
+    include implementation("io.netty:netty-resolver:${nettyVersion}")
+
+    // MariaDB JDBC driver
+    include implementation("org.mariadb.jdbc:mariadb-java-client:3.5.7")
+
+    // Gson (provided by Minecraft, compile-only)
+    compileOnly "com.google.code.gson:gson:2.11.0"
+
+    // YAML config
+    include implementation("org.yaml:snakeyaml:2.6")
+}
+
+processResources {
+	inputs.property "version", project.version
+
+	filesMatching("fabric.mod.json") {
+		expand "version": inputs.properties.version
+	}
+}
+
+tasks.withType(JavaCompile).configureEach {
+	it.options.release = 25
+}
+
+java {
+	// Loom will automatically attach sourcesJar to a RemapSourcesJar task and to the "build" task
+	// if it is present.
+	// If you remove this line, sources will not be generated.
+	withSourcesJar()
+
+	sourceCompatibility = JavaVersion.VERSION_25
+	targetCompatibility = JavaVersion.VERSION_25
+}
+
+jar {
+	inputs.property "archivesName", project.base.archivesName
+
+	from("LICENSE") {
+		rename { "${it}_${inputs.properties.archivesName}"}
+	}
+}
+
+// configure the maven publication
+publishing {
+	publications {
+		create("mavenJava", MavenPublication) {
+			artifactId = project.archives_base_name
+			from components.java
+		}
+	}
+
+	// See https://docs.gradle.org/current/userguide/publishing_maven.html for information on how to set up publishing.
+	repositories {
+		// Add repositories to publish to here.
+		// Notice: This block does NOT have the same function as the block in the top level.
+		// The repositories here will be used for publishing your artifact, not for
+		// retrieving dependencies.
+	}
+}

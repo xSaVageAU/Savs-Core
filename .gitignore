@@ -1,0 +1,20 @@
+# Gradle
+.gradle
+build/
+
+# IDEs
+.idea/
+*.iml
+.vscode/
+
+# Minecraft/Fabric Logs & Temps
+run/
+logs/
+.fabric/
+
+# Antigravity / Gemini Context
+.gemini/
+
+# OS files
+.DS_Store
+Thumbs.db

@@ -1,0 +1,31 @@
+{
+	"schemaVersion": 1,
+	"id": "savs-core",
+	"version": "${version}",
+	"name": "Savs Core",
+	"description": "Shared infrastructure for the Proxy-less Cross-Server Suite. Provides Database (HikariCP), Redis (Lettuce), and Cache (Caffeine) services.",
+	"authors": [
+		"Savage Development Team"
+	],
+	"contact": {
+		"homepage": "https://savs.dev/",
+		"sources": "https://github.com/SavageDev/Savs-Core"
+	},
+	"license": "MIT",
+	"icon": "assets/savs-core/icon.png",
+	"environment": "*",
+	"entrypoints": {
+		"main": [
+			"savage.core.SavsCore"
+		]
+	},
+	"mixins": [
+		"savs-core.mixins.json"
+	],
+	"depends": {
+		"fabricloader": ">=0.18.5",
+		"minecraft": "~26.1",
+		"java": ">=25",
+		"fabric-api": "*"
+	}
+}
